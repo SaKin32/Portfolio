@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root{
+  --black:#050505; --panel:#0b0b0c; --red:#ff1a3c; --red-dim:#7a0e1d;
+  --white:#f5f5f5; --gray:#8f8f8f; --line:rgba(255,255,255,.09);
+}
+
+html{
+  scroll-behavior: smooth;
+}
+
+body{
+  background:var(--black); color:var(--white); font-family:'Raleway', 'JetBrains Mono', ui-monospace, monospace;
+  margin:0; overflow-x:hidden;
+}
+
+.font-display{ font-family:'UnifrakturMaguntia','JetBrains Mono',serif; font-weight:400; }
+.font-mono{ font-family:'JetBrains Mono',monospace; }
+
+/* Global font-size boost: small fixed text sizes were reading too small
+   with the new Bree Serif base font, so bump them up to a medium size. */
+.text-\[10\.5px\],
+.text-\[11px\],
+.text-\[12\.5px\],
+.text-\[13px\],
+.text-\[13\.5px\]{ font-size:14.5px!important; }
+
+.text-\[14\.5px\],
+.text-\[15px\],
+.text-\[16px\]{ font-size:17px!important; }
+
+@keyframes ringPulse{0%,100%{opacity:.5;transform:scale(1);}50%{opacity:1;transform:scale(1.03);}}
+@keyframes blink{50%{opacity:0;}}
+@keyframes iconFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+@keyframes livePulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+.icon-float{ animation:iconFloat 3.2s ease-in-out infinite; }
+.live-dot{
+  width:7px;height:7px;border-radius:50%;background:#2ee66b;box-shadow:0 0 8px #2ee66b;
+  animation:livePulse 1.6s ease-in-out infinite;
+}
+.skeleton{
+  background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.12),rgba(255,255,255,.05));
+  background-size:200% 100%; animation:shimmer 1.4s infinite; border-radius:4px; color:transparent!important;
+}
