@@ -1,165 +1,99 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-const LOGO_MAP: Record<string, string> = {
-  c: 'c/c-original.svg',
-  cplusplus: 'cplusplus/cplusplus-original.svg',
-  java: 'java/java-original.svg',
-  python: 'python/python-original.svg',
-  javascript: 'javascript/javascript-original.svg',
-  typescript: 'typescript/typescript-original.svg',
-  swift: 'swift/swift-original.svg',
-  kotlin: 'kotlin/kotlin-original.svg',
-  php: 'php/php-original.svg',
-  ruby: 'ruby/ruby-original.svg',
-  csharp: 'csharp/csharp-original.svg',
-  dart: 'dart/dart-original.svg',
-  go: 'go/go-original.svg',
-  rust: 'rust/rust-original.svg',
-  r: 'r/r-original.svg',
-  bash: 'bash/bash-original.svg',
-  haskell: 'haskell/haskell-original.svg',
-  scala: 'scala/scala-original.svg',
-  react: 'react/react-original.svg',
-  html5: 'html5/html5-original.svg',
-  css3: 'css3/css3-original.svg',
-};
-const CODES = Object.keys(LOGO_MAP);
-const IMG_BASE = 'https://cdn.jsdelivr.net/npm/devicon@2.15.1/icons/';
-
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-const TOTAL_MS = 5000;
+// Editorial, typography-led intro using the site's existing Gothic display
+// font. Adds subtle motion — letters staggering up into place and a soft
+// ambient glow pulse — while staying restrained (no gimmicky effects).
+const NAME = 'Md Showkotul Islam';
+const LETTER_STAGGER_MS = 28;
+const REVEAL_START = 250;
+const LINE_START = REVEAL_START + NAME.length * LETTER_STAGGER_MS + 250;
+const TOTAL_MS = LINE_START + 900;
 
 export default function Intro({ onDone }: { onDone: () => void }) {
   const [visible, setVisible] = useState(true);
-  const [fading, setFading] = useState(false);
-  const [current, setCurrent] = useState('');
-  const [glow, setGlow] = useState(20);
-  const [progress, setProgress] = useState(0);
-  const [particles, setParticles] = useState<{ id: number; dx: number; dy: number }[]>([]);
-  const ringRef = useRef<HTMLDivElement>(null);
-  const sequenceRef = useRef(shuffle(CODES));
-  const rotDirRef = useRef(Math.random() > 0.5 ? 1 : -1);
-  const glowBaseRef = useRef(12 + Math.random() * 10);
+  const [stage, setStage] = useState<'idle' | 'in' | 'line' | 'out'>('idle');
 
   useEffect(() => {
-    let startTime: number | null = null;
-    let lastSwap = 0;
-    let idx = 0;
-    let settled = false;
-    let raf: number;
+    const raf = requestAnimationFrame(() => setStage('in'));
+    const t1 = setTimeout(() => setStage('line'), LINE_START);
+    const t2 = setTimeout(() => {
+      setStage('out');
+      onDone();
+    }, TOTAL_MS);
+    const t3 = setTimeout(() => setVisible(false), TOTAL_MS + 650);
 
-    const easeOutQuad = (t: number) => 1 - (1 - t) * (1 - t);
-
-    const frame = (ts: number) => {
-      if (startTime === null) startTime = ts;
-      const elapsed = ts - startTime;
-      const t = Math.min(elapsed / TOTAL_MS, 1);
-      setProgress(t * 100);
-      const eased = easeOutQuad(t);
-      const interval = 70 + eased * 350;
-
-      if (elapsed < TOTAL_MS - 260) {
-        if (elapsed - lastSwap >= interval) {
-          lastSwap = elapsed;
-          const code = sequenceRef.current[idx % sequenceRef.current.length];
-          idx++;
-          setCurrent(code);
-          setGlow(glowBaseRef.current + Math.random() * 14);
-        }
-        raf = requestAnimationFrame(frame);
-      } else if (elapsed < TOTAL_MS) {
-        if (!settled) {
-          settled = true;
-          const finalLogo = sequenceRef.current[sequenceRef.current.length - 1];
-          setCurrent(finalLogo);
-          setGlow(34);
-        }
-        raf = requestAnimationFrame(frame);
-      } else {
-        finish();
-      }
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
     };
-
-    const finish = () => {
-      const rect = ringRef.current?.getBoundingClientRect();
-      if (rect) {
-        const burst = Array.from({ length: 26 }, (_, i) => {
-          const angle = Math.random() * Math.PI * 2;
-          const dist = 60 + Math.random() * 140;
-          return { id: i, dx: Math.cos(angle) * dist, dy: Math.sin(angle) * dist };
-        });
-        setParticles(burst);
-      }
-      setTimeout(() => {
-        setFading(true);
-        onDone();
-        setTimeout(() => setVisible(false), 950);
-      }, 260);
-    };
-
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (!visible) return null;
 
+  const shown = stage !== 'idle';
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black transition-all duration-[900ms]"
-      style={fading ? { opacity: 0, filter: 'blur(6px)', pointerEvents: 'none' } : {}}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black transition-opacity duration-[650ms] px-6 overflow-hidden"
+      style={stage === 'out' ? { opacity: 0, pointerEvents: 'none' } : { opacity: 1 }}
     >
-      <div ref={ringRef} className="relative w-[220px] h-[220px] flex items-center justify-center">
+      {/* Soft pulsing ambient glow behind the name */}
+      <div
+        aria-hidden
+        className="absolute w-[560px] h-[560px] rounded-full blur-[140px] pointer-events-none"
+        style={{
+          background: 'radial-gradient(circle, rgba(255,26,60,.20), transparent 70%)',
+          animation: shown ? 'introGlow 2.6s ease-in-out infinite' : undefined,
+        }}
+      />
+
+      <div className="relative flex flex-col items-center">
         <div
-          className="absolute inset-0 rounded-full border border-[rgba(122,14,29,1)]"
+          className="font-mono text-[11px] tracking-[0.35em] text-[var(--red)] mb-4 transition-all duration-700"
           style={{
-            boxShadow: '0 0 40px rgba(255,26,60,.15), inset 0 0 40px rgba(255,26,60,.08)',
-            animation: 'ringPulse 2.4s ease-in-out infinite',
+            opacity: shown ? 1 : 0,
+            transform: shown ? 'translateY(0)' : 'translateY(10px)',
           }}
-        />
-        {current && (
-          <img
-            key={current}
-            src={IMG_BASE + LOGO_MAP[current]}
-            alt={current}
-            className="relative z-10 w-[92px] h-[92px] transition-all duration-200"
+        >
+          PORTFOLIO
+        </div>
+
+        <h1 className="font-display text-white text-[clamp(28px,6.5vw,60px)] leading-none text-center flex flex-wrap justify-center">
+          {NAME.split('').map((ch, i) => (
+            <span
+              key={i}
+              className="inline-block transition-all"
+              style={{
+                opacity: shown ? 1 : 0,
+                transform: shown ? 'translateY(0)' : 'translateY(28px)',
+                transitionDuration: '650ms',
+                transitionTimingFunction: 'cubic-bezier(.16,1,.3,1)',
+                transitionDelay: `${REVEAL_START + i * LETTER_STAGGER_MS}ms`,
+              }}
+            >
+              {ch === ' ' ? '\u00A0' : ch}
+            </span>
+          ))}
+        </h1>
+
+        <div className="mt-5 h-[2px] w-[220px] bg-white/10 overflow-hidden">
+          <div
+            className="h-full bg-[var(--red)] transition-all ease-out"
             style={{
-              filter: `drop-shadow(0 0 ${glow}px rgba(255,26,60,.7))`,
-              transform: `rotate(${(Math.random() * 6 * rotDirRef.current).toFixed(1)}deg)`,
+              width: stage === 'line' || stage === 'out' ? '100%' : '0%',
+              transitionDuration: '700ms',
+              boxShadow: '0 0 12px var(--red)',
             }}
           />
-        )}
-        {particles.map((p) => (
-          <span
-            key={p.id}
-            className="absolute rounded-full bg-red-500 pointer-events-none"
-            style={{
-              width: 3, height: 3, left: '50%', top: '50%',
-              animation: `burst-${p.id} 0.9s cubic-bezier(.2,.8,.2,1) forwards`,
-              // inline keyframes not supported; approximate with transform via style tag below
-            }}
-          />
-        ))}
+        </div>
       </div>
-      <div className="absolute bottom-[14%] left-1/2 -translate-x-1/2 w-[180px] h-[2px] bg-white/10 overflow-hidden">
-        <span
-          className="block h-full bg-[var(--red)]"
-          style={{ width: `${progress}%`, boxShadow: '0 0 10px var(--red)' }}
-        />
-      </div>
-      <style>{particles
-        .map(
-          (p) => `@keyframes burst-${p.id}{to{transform:translate(${p.dx}px,${p.dy}px);opacity:0;}}`
-        )
-        .join('\n')}</style>
+
+      <style>{`
+        @keyframes introGlow { 0%,100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+      `}</style>
     </div>
   );
 }
