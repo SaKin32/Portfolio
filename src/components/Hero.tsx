@@ -46,6 +46,23 @@ export default function Hero({ revealed }: { revealed: boolean }) {
         }}
       />
       <div className="relative z-10 w-full lg:w-1/2 pl-[6vw] pr-[4vw] py-16">
+        {/* Simple centered profile photo for mobile/tablet — the elaborate
+            diagonal-panel photo below is desktop-only (lg+), so without this
+            there'd be no photo at all on smaller screens. */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={revealed ? { opacity: 1, scale: 1 } : {}}
+          transition={{ duration: 0.8, delay: 0.3, ease }}
+          className="lg:hidden w-[150px] h-[150px] sm:w-[180px] sm:h-[180px] mx-auto mb-6 rounded-full overflow-hidden border-2 border-[var(--red)] shadow-[0_0_30px_rgba(255,26,60,.35)]"
+        >
+          <img
+            src="/images/profile.png"
+            alt="Md Showkotul Islam"
+            className="w-full h-full object-cover object-top"
+            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+          />
+        </motion.div>
+
         <motion.div
           initial={{ opacity: 0, x: 420 }}
           animate={revealed ? { opacity: 1, x: 0 } : {}}
