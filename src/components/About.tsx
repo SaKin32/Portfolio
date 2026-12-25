@@ -1,46 +1,82 @@
-import { motion } from 'framer-motion';
-import Reveal from './Reveal';
+import { useEffect, useRef } from 'react';
+
+const STATEMENT =
+  'I’m Md Showkotul Islam, a CSE undergrad who turns rough ideas into things people can actually use.';
 
 export default function About() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const strongRef = useRef<HTMLElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) {
+      wordRefs.current.forEach((w) => w?.classList.add('lit'));
+      return;
+    }
+
+    let rafId = 0;
+    const update = () => {
+      const sec = sectionRef.current;
+      if (!sec) return;
+      const r = sec.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const progress = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height)));
+
+      // Horizontal parallax on BUILDER
+      if (strongRef.current) {
+        const shift = (progress - 0.5) * 140;
+        strongRef.current.style.setProperty('--x', `${shift.toFixed(1)}px`);
+      }
+
+      // Subtle zoom on portrait
+      if (imgRef.current) {
+        const zoom = 0.96 + progress * 0.14;
+        imgRef.current.style.setProperty('--z', zoom.toFixed(3));
+      }
+
+      // Progressive word lighting
+      const words = wordRefs.current;
+      const litCount = Math.round(Math.min(1, progress * 1.45) * words.length);
+      words.forEach((w, i) => {
+        if (!w) return;
+        w.classList.toggle('lit', i < litCount);
+      });
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  const words = STATEMENT.split(' ');
+
   return (
-    <section id="about" className="relative z-10 px-[6vw] py-[90px] overflow-hidden">
-      {/* About: slow drifting glow — its own distinct ambient animation */}
-      <motion.div
-        aria-hidden
-        className="absolute w-[420px] h-[420px] rounded-full blur-[110px] pointer-events-none"
-        style={{ background: 'radial-gradient(circle, rgba(255,26,60,.16), transparent 70%)', top: '-10%', left: '10%' }}
-        animate={{ x: [0, 90, -30, 0], y: [0, -50, 40, 0] }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-      />
-
-      <Reveal dir="up">
-        <div className="font-mono text-xs text-[var(--red)] tracking-[0.1em] inline-flex items-center gap-2 mb-3.5">
-          <span className="w-[7px] h-[7px] rounded-full bg-[var(--red)] shadow-[0_0_8px_var(--red)]" />
-          ABOUT
-        </div>
-      </Reveal>
-      <Reveal dir="up" delay={0.05}>
-        <h2 className="font-display font-extrabold text-[clamp(28px,4vw,44px)] mb-10">Who I am</h2>
-      </Reveal>
-
-      <Reveal dir="left">
-        <div className="max-w-[720px] space-y-3.5 text-[var(--gray)] text-[14.5px] leading-[1.85]">
-          <p>
-            I'm Md Showkotul Islam — a Computer Science &amp; Engineering undergrad at
-            Bangladesh University of Business &amp; Technology (BUBT), spending most of my
-            time on the frontend: shaping clean, animated, real-world interfaces.
-          </p>
-          <p>
-            Backend is the next thing I'm picking up, piece by piece, while problem-solving
-            stays a steady habit on the side through competitive programming.
-          </p>
-          <p>
-            What I enjoy most is taking a rough idea and shipping it as something people can
-            actually use — from university utility systems to algorithm visualizers — and
-            trying to get a little better at that every time, insha'Allah.
-          </p>
-        </div>
-      </Reveal>
+    <section className="dark" id="about" ref={sectionRef}>
+      <p>
+        {words.map((word, i) => (
+          <span
+            key={i}
+            ref={(el) => {
+              wordRefs.current[i] = el;
+            }}
+            className="w"
+          >
+            {word}{' '}
+          </span>
+        ))}
+      </p>
+      <strong ref={strongRef}>BUILDER</strong>
+      <img ref={imgRef} src="/images/profile.png" alt="Md Showkotul Islam" />
     </section>
   );
 }
