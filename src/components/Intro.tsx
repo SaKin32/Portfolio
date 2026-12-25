@@ -1,99 +1,234 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
-// Editorial, typography-led intro using the site's existing Gothic display
-// font. Adds subtle motion — letters staggering up into place and a soft
-// ambient glow pulse — while staying restrained (no gimmicky effects).
-const NAME = 'Md Showkotul Islam';
-const LETTER_STAGGER_MS = 28;
-const REVEAL_START = 250;
-const LINE_START = REVEAL_START + NAME.length * LETTER_STAGGER_MS + 250;
-const TOTAL_MS = LINE_START + 900;
+interface IntroProps {
+  onDone: () => void;
+}
 
-export default function Intro({ onDone }: { onDone: () => void }) {
-  const [visible, setVisible] = useState(true);
-  const [stage, setStage] = useState<'idle' | 'in' | 'line' | 'out'>('idle');
+const LAYERS = [
+  'Background',
+  'SAKIN32',
+  'Portrait',
+  'Tape: info',
+  'Tape: name',
+  'Buttons',
+];
+
+const CURSORS = [
+  { name: 'Sakin', color: '#2447f5' },
+  { name: 'Design', color: '#e83e8c' },
+  { name: 'Code', color: '#0f9d6b' },
+  { name: 'Motion', color: '#e8a200' },
+  { name: 'Type', color: '#d93025' },
+  { name: 'UI', color: '#7b3fe4' },
+];
+
+export default function Intro({ onDone }: IntroProps) {
+  const finishedRef = useRef(false);
 
   useEffect(() => {
-    const raf = requestAnimationFrame(() => setStage('in'));
-    const t1 = setTimeout(() => setStage('line'), LINE_START);
-    const t2 = setTimeout(() => {
-      setStage('out');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const body = document.body;
+
+    const finish = () => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
+      // Ensure everything inside hero is revealed
+      document.querySelectorAll('.hero > *, .hero h1 span, .fnav').forEach((el) => {
+        el.classList.add('on');
+      });
+      body.classList.remove('wait', 'building', 'zoom');
       onDone();
-    }, TOTAL_MS);
-    const t3 = setTimeout(() => setVisible(false), TOTAL_MS + 650);
+    };
+
+    if (reduce) {
+      finish();
+      return;
+    }
+
+    body.classList.add('building', 'wait');
+
+    const timers: number[] = [];
+    const schedule = (fn: () => void, ms: number) => {
+      const id = window.setTimeout(fn, ms);
+      timers.push(id);
+      return id;
+    };
+
+    const layerEls = Array.from(document.querySelectorAll<HTMLElement>('.ed .l p'));
+    const curEls = Array.from(document.querySelectorAll<HTMLElement>('.cur'));
+    const selEl = document.querySelector<HTMLElement>('.sel');
+    const heroEl = document.querySelector<HTMLElement>('.hero');
+    const h1 = heroEl?.querySelector<HTMLElement>('h1');
+    const h1Spans = Array.from(heroEl?.querySelectorAll<HTMLElement>('h1 span') ?? []);
+    const imgEl = heroEl?.querySelector<HTMLElement>(':scope > img');
+    const typeEl = heroEl?.querySelector<HTMLElement>('.type');
+    const tapeBack = heroEl?.querySelector<HTMLElement>('.tape.back');
+    const tapeFront = heroEl?.querySelector<HTMLElement>('.tape.front');
+    const ctaEl = heroEl?.querySelector<HTMLElement>('.cta');
+    const fnavEl = heroEl?.querySelector<HTMLElement>('.fnav');
+
+    const setSel = (el: HTMLElement | null | undefined) => {
+      if (!selEl || !el) return;
+      const r = el.getBoundingClientRect();
+      selEl.style.left = `${r.left}px`;
+      selEl.style.top = `${r.top}px`;
+      selEl.style.width = `${r.width}px`;
+      selEl.style.height = `${r.height}px`;
+    };
+
+    const markLayer = (idx: number) => {
+      layerEls.forEach((p, i) => {
+        if (i <= idx) p.classList.add('on');
+        p.classList.toggle('now', i === idx);
+      });
+    };
+
+    const moveCur = (i: number, left: string, top: string) => {
+      const c = curEls[i];
+      if (!c) return;
+      c.style.left = left;
+      c.style.top = top;
+    };
+
+    const onHeroClick = () => {
+      if (finishedRef.current) return;
+      timers.forEach(clearTimeout);
+      body.classList.add('zoom');
+      schedule(finish, 900);
+    };
+
+    heroEl?.addEventListener('click', onHeroClick);
+
+    // Phase 0: Reveal editor workspace
+    schedule(() => {
+      body.classList.remove('wait');
+      markLayer(0);
+      moveCur(0, '28%', '32%');
+      moveCur(1, '68%', '28%');
+      moveCur(2, '64%', '66%');
+      moveCur(3, '32%', '62%');
+      moveCur(4, '45%', '38%');
+      moveCur(5, '58%', '76%');
+    }, 180);
+
+    // Phase 1: Drop in SAKIN32 letters one by one
+    schedule(() => {
+      markLayer(1);
+      h1?.classList.add('on');
+      setSel(h1);
+      moveCur(4, '50%', '30%');
+      h1Spans.forEach((sp, i) => {
+        schedule(() => sp.classList.add('on'), i * 70);
+      });
+    }, 650);
+
+    // Phase 2: Portrait + role text
+    schedule(() => {
+      markLayer(2);
+      imgEl?.classList.add('on');
+      typeEl?.classList.add('on');
+      setSel(imgEl);
+      moveCur(0, '52%', '54%');
+      moveCur(1, '34%', '46%');
+    }, 1350);
+
+    // Phase 3: Back marquee tape
+    schedule(() => {
+      markLayer(3);
+      tapeBack?.classList.add('on');
+      setSel(tapeBack);
+      moveCur(2, '72%', '60%');
+    }, 1800);
+
+    // Phase 4: Front marquee tape
+    schedule(() => {
+      markLayer(4);
+      tapeFront?.classList.add('on');
+      setSel(tapeFront);
+      moveCur(3, '26%', '70%');
+    }, 2200);
+
+    // Phase 5: Buttons & fake nav inside canvas
+    schedule(() => {
+      markLayer(5);
+      ctaEl?.classList.add('on');
+      fnavEl?.classList.add('on');
+      setSel(ctaEl);
+      moveCur(5, '51%', '77%');
+    }, 2580);
+
+    // Phase 6: Zoom cleanly into live hero
+    schedule(() => {
+      body.classList.add('zoom');
+    }, 3150);
+
+    schedule(() => {
+      finish();
+    }, 4450);
 
     return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(t1);
-      clearTimeout(t2);
-      clearTimeout(t3);
+      timers.forEach(clearTimeout);
+      heroEl?.removeEventListener('click', onHeroClick);
+      body.classList.remove('wait', 'building', 'zoom');
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  if (!visible) return null;
-
-  const shown = stage !== 'idle';
+  }, [onDone]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black transition-opacity duration-[650ms] px-6 overflow-hidden"
-      style={stage === 'out' ? { opacity: 0, pointerEvents: 'none' } : { opacity: 1 }}
-    >
-      {/* Soft pulsing ambient glow behind the name */}
-      <div
-        aria-hidden
-        className="absolute w-[560px] h-[560px] rounded-full blur-[140px] pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle, rgba(255,26,60,.20), transparent 70%)',
-          animation: shown ? 'introGlow 2.6s ease-in-out infinite' : undefined,
-        }}
-      />
-
-      <div className="relative flex flex-col items-center">
-        <div
-          className="font-mono text-[11px] tracking-[0.35em] text-[var(--red)] mb-4 transition-all duration-700"
-          style={{
-            opacity: shown ? 1 : 0,
-            transform: shown ? 'translateY(0)' : 'translateY(10px)',
-          }}
-        >
-          PORTFOLIO
+    <>
+      <div className="ed" aria-hidden="true">
+        <div className="top">
+          <b>
+            ▣&nbsp; Portfolio / <span>Hero</span>
+          </b>
+          <span className="tools">➤ &nbsp;# &nbsp;▢ &nbsp;✎ &nbsp;T &nbsp;○</span>
+          <span className="av">
+            <em style={{ background: '#2447f5' }}>S</em>
+            <em style={{ background: '#e83e8c' }}>D</em>
+            <em style={{ background: '#0f9d6b' }}>C</em>
+            <em style={{ background: '#e8a200' }}>M</em>
+            <button type="button">Share</button>
+          </span>
         </div>
-
-        <h1 className="font-display text-white text-[clamp(28px,6.5vw,60px)] leading-none text-center flex flex-wrap justify-center">
-          {NAME.split('').map((ch, i) => (
-            <span
-              key={i}
-              className="inline-block transition-all"
-              style={{
-                opacity: shown ? 1 : 0,
-                transform: shown ? 'translateY(0)' : 'translateY(28px)',
-                transitionDuration: '650ms',
-                transitionTimingFunction: 'cubic-bezier(.16,1,.3,1)',
-                transitionDelay: `${REVEAL_START + i * LETTER_STAGGER_MS}ms`,
-              }}
-            >
-              {ch === ' ' ? '\u00A0' : ch}
-            </span>
+        <div className="side l">
+          <small>Layers</small>
+          {LAYERS.map((name) => (
+            <p key={name}>{name}</p>
           ))}
-        </h1>
-
-        <div className="mt-5 h-[2px] w-[220px] bg-white/10 overflow-hidden">
-          <div
-            className="h-full bg-[var(--red)] transition-all ease-out"
-            style={{
-              width: stage === 'line' || stage === 'out' ? '100%' : '0%',
-              transitionDuration: '700ms',
-              boxShadow: '0 0 12px var(--red)',
-            }}
-          />
+        </div>
+        <div className="side r">
+          <small>Design</small>
+          <p>W 1440</p>
+          <p>H 900</p>
+          <small>Fill</small>
+          <p>
+            <i />
+            #2447F5
+          </p>
+          <small>Text</small>
+          <p>Unbounded 900</p>
         </div>
       </div>
 
-      <style>{`
-        @keyframes introGlow { 0%,100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
-      `}</style>
-    </div>
+      {CURSORS.map((c) => (
+        <div
+          key={c.name}
+          className="cur"
+          aria-hidden="true"
+          style={{ '--c': c.color } as React.CSSProperties}
+        >
+          <span>{c.name}</span>
+        </div>
+      ))}
+
+      <div className="sel" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+      <div className="lbl" aria-hidden="true">
+        Hero — Desktop
+      </div>
+    </>
   );
 }
