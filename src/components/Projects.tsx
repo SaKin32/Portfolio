@@ -1,154 +1,272 @@
-import Reveal from './Reveal';
+import { useEffect, useRef, useState } from 'react';
 
-const GH_ICON = 'https://cdn.jsdelivr.net/npm/simple-icons@11/icons/github.svg';
+type FeaturedProject = {
+  num: string;
+  title: string;
+  desc: string;
+  stack: string;
+  repo: string;
+  variant: 'c0' | 'c1' | 'c2';
+  top: number;
+};
 
-const projects = [
+type MoreProject = {
+  title: string;
+  stack: string;
+  repo: string;
+};
+
+const FEATURED: FeaturedProject[] = [
   {
-    title: 'University Room Management System',
-    desc: "Our university SDP (Software Development Project) — built entirely with solid C++ to manage real room booking and allocation scheduling across campus.",
-    stack: ['C++'],
-    iconType: 'github',
-    links: [
-      { href: 'https://github.com/SaKin32/University_Room_Management_System', label: 'Code', icon: GH_ICON, invert: true },
-    ],
+    num: '01',
+    title: 'Clash of Pens',
+    desc: 'Physics-based 2D pen fighting game with a 3-tier AI player.',
+    stack: 'Python · Pygame-CE · Pymunk',
+    repo: 'SaKin32/Clash_of_pens',
+    variant: 'c0',
+    top: 90,
   },
   {
-    title: 'UniWeb — BUBT Student Hub',
-    desc: "My personal project built for my university friends — class routine, notes, archived course materials, PDF books and exam schedule, all in one secure place. Currently live for one section, with plans to expand university-wide.",
-    stack: ['HTML', 'JavaScript', 'CSS', 'Firebase'],
-    iconType: 'pc',
-    screenshot: 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent('https://nss55s2.vercel.app/') + '?w=600',
-    links: [
-      { href: 'https://nss55s2.vercel.app/', label: 'Live site', icon: 'globe', invert: false },
-    ],
+    num: '02',
+    title: 'Decodify: Frostbound Castle',
+    desc: 'Hackathon platformer with crumbling ice, falling icicles and snow.',
+    stack: 'TypeScript · Phaser 3 · Vite',
+    repo: 'SaKin32/Decode_December_Hackathon_2026',
+    variant: 'c1',
+    top: 102,
   },
   {
-    title: 'DSA Linked List Visualizer',
-    desc: "A simple visualizer for linked list operations while learning DSA — still improving it further, insha'Allah.",
-    stack: ['JavaScript', 'HTML/CSS'],
-    iconType: 'pc',
-    screenshot: 'https://s.wordpress.com/mshots/v1/' + encodeURIComponent('https://sakin32.github.io/DSA_link_list_visualizer/') + '?w=600',
-    links: [
-      { href: 'https://sakin32.github.io/DSA_link_list_visualizer/', label: 'Live site', icon: 'globe', invert: false },
-      { href: 'https://github.com/SaKin32/DSA_link_list_visualizer', label: 'Code', icon: GH_ICON, invert: true },
-    ],
+    num: '03',
+    title: 'BUP Energy Optimizer',
+    desc: 'Campus microgrid optimizer using an LLM and a linear programming solver.',
+    stack: 'Python · SciPy · LLM',
+    repo: 'SaKin32/BUP_CSE_Fest_2026_Hackathon',
+    variant: 'c2',
+    top: 114,
   },
   {
-    title: 'University Assignments',
-    desc: "A collection of small university assignment projects — Job Tracker, GitHub Issue Tracker and ToolVault — built while practicing HTML, CSS and JavaScript.",
-    stack: ['HTML', 'JavaScript', 'CSS'],
-    iconType: 'folder',
-    links: [
-      { href: 'https://github.com/SaKin32/Assignment01-Jobs-Tracker', label: 'Job Tracker', icon: GH_ICON, invert: true },
-      { href: 'https://github.com/SaKin32/Assignment02-Github_Issue_Tracker', label: 'Issue Tracker', icon: GH_ICON, invert: true },
-      { href: 'https://github.com/SaKin32/Assignment03-toolvault', label: 'ToolVault', icon: GH_ICON, invert: true },
-    ],
+    num: '04',
+    title: 'GeoResQ-Sync',
+    desc: 'Disaster coordinator that finds the nearest volunteers within 5km.',
+    stack: 'MySQL · Spatial GIS · HTML',
+    repo: 'SaKin32/GeoResQ-Sync',
+    variant: 'c0',
+    top: 126,
   },
   {
-    title: 'ICT Fest Hackathon — Preliminary',
-    desc: "My very first hackathon — solved the preliminary round problems under time pressure with Python.",
-    stack: ['Python', 'Docker'],
-    iconType: 'github',
-    links: [
-      { href: 'https://github.com/SaKin32/ICT_Fest_Hackathon_Preliminary', label: 'Code', icon: GH_ICON, invert: true },
-    ],
+    num: '05',
+    title: 'Gridwise DB',
+    desc: 'Database for campus microgrid scheduling, with triggers and BCNF.',
+    stack: 'SQL · RDBMS',
+    repo: 'SaKin32/Gridwise_db',
+    variant: 'c1',
+    top: 138,
+  },
+  {
+    num: '06',
+    title: 'Shell Tris',
+    desc: 'Tetris written in pure Bash, in 24-bit colour.',
+    stack: 'Bash · Shell',
+    repo: 'SaKin32/Shell_Tris',
+    variant: 'c2',
+    top: 150,
   },
 ];
 
-function GlobeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="10" />
-      <line x1="2" y1="12" x2="22" y2="12" />
-      <path d="M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20z" />
-    </svg>
-  );
-}
-
-function FolderIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="w-11 h-11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
-    </svg>
-  );
-}
-
-function PcIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="w-11 h-11" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="12" rx="1.5" />
-      <line x1="8" y1="20" x2="16" y2="20" />
-      <line x1="12" y1="16" x2="12" y2="20" />
-    </svg>
-  );
-}
-
-function CardIcon({ type }: { type: string }) {
-  if (type === 'folder') return <FolderIcon />;
-  if (type === 'pc') return <PcIcon />;
-  return <img src={GH_ICON} alt="" className="w-11 h-11" style={{ filter: 'invert(1) brightness(1.7)' }} />;
-}
+const MORE_WORK: MoreProject[] = [
+  {
+    title: 'DSA Linked List Visualizer',
+    stack: 'JavaScript',
+    repo: 'SaKin32/DSA_link_list_visualizer',
+  },
+  {
+    title: 'Room Management System',
+    stack: 'C++',
+    repo: 'SaKin32/University_Room_Management_System',
+  },
+  {
+    title: 'Byte City AI Hackathon',
+    stack: 'Python · AI',
+    repo: 'SaKin32/Byte_City-AI_Hackathon_26',
+  },
+  {
+    title: 'Agentic AI Mock',
+    stack: 'Python',
+    repo: 'SaKin32/Agentic_AI_Hackathon_Mock',
+  },
+  {
+    title: 'ICT Fest Preliminary',
+    stack: 'Python · Docker',
+    repo: 'SaKin32/ICT_Fest_Hackathon_Preliminary',
+  },
+  {
+    title: 'Jobs Tracker',
+    stack: 'Frontend',
+    repo: 'SaKin32/Assignment01-Jobs-Tracker',
+  },
+  {
+    title: 'GitHub Issue Tracker',
+    stack: 'Frontend',
+    repo: 'SaKin32/Assignment02-Github_Issue_Tracker',
+  },
+  {
+    title: 'ToolVault',
+    stack: 'Frontend',
+    repo: 'SaKin32/Assignment03-toolvault',
+  },
+];
 
 export default function Projects() {
+  const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const [peek, setPeek] = useState<{
+    on: boolean;
+    x: number;
+    y: number;
+    title: string;
+    repo: string;
+    imgFailed: boolean;
+  }>({ on: false, x: 0, y: 0, title: '', repo: '', imgFailed: false });
+
+  // Scale down and subtly dim sticky cards as the next card stacks over them
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+
+    let rafId = 0;
+    const update = () => {
+      const cards = cardRefs.current.filter(Boolean) as HTMLElement[];
+      cards.forEach((card, i) => {
+        const next = cards[i + 1];
+        if (!next) {
+          card.style.scale = '1';
+          card.style.filter = '';
+          return;
+        }
+        const rect = card.getBoundingClientRect();
+        const nextRect = next.getBoundingClientRect();
+        const overlap = Math.max(0, Math.min(1, (rect.bottom - nextRect.top) / rect.height));
+        card.style.scale = String(1 - overlap * 0.06);
+        card.style.filter = overlap > 0 ? `brightness(${1 - overlap * 0.14})` : '';
+      });
+    };
+
+    const onScroll = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
   return (
-    <section id="projects" className="relative z-10 px-[6vw] py-[90px]">
-      <Reveal dir="up">
-        <div className="font-mono text-xs text-[var(--red)] tracking-[0.1em] inline-flex items-center gap-2 mb-3.5">
-          <span className="w-[7px] h-[7px] rounded-full bg-[var(--red)] shadow-[0_0_8px_var(--red)]" />
-          PROJECTS
-        </div>
-      </Reveal>
-      <Reveal dir="up" delay={0.05}>
-        <h2 className="font-display font-extrabold text-[clamp(28px,4vw,44px)] mb-10">Things I've built</h2>
-      </Reveal>
+    <>
+      <section id="work">
+        <h2>
+          Selected<span>projects</span>
+        </h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5.5">
-        {projects.map((p, i) => (
-          <Reveal dir="up" delay={i * 0.06} key={p.title}>
-            <div className="h-full flex flex-col items-center text-center bg-[var(--panel)] border border-white/10 rounded-[10px] p-7 transition-all hover:border-[var(--red)] hover:-translate-y-1.5 hover:shadow-[0_10px_30px_rgba(255,26,60,.12)]">
-              <div className={`w-full h-40 rounded-lg overflow-hidden mb-5 flex items-center justify-center shrink-0 ${p.screenshot ? 'border border-white/10 bg-black/40' : ''}`}>
-                {p.screenshot ? (
-                  <img src={p.screenshot} alt={p.title} className="w-full h-full object-cover object-top" loading="lazy" />
-                ) : (
-                  <div className="w-24 h-24 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white">
-                    <CardIcon type={p.iconType} />
-                  </div>
-                )}
+        {FEATURED.map((p, idx) => {
+          const url = `https://github.com/${p.repo}`;
+          const og = `https://opengraph.githubassets.com/1/${p.repo}`;
+          return (
+            <article
+              key={p.repo}
+              ref={(el) => {
+                cardRefs.current[idx] = el;
+              }}
+              className={`card ${p.variant}`}
+              style={{ top: `${p.top}px` }}
+            >
+              <div className="info">
+                <b>
+                  {p.num}
+                  <small>/06</small>
+                </b>
+                <h3>{p.title}</h3>
+                <p>{p.desc}</p>
+                <p className="s">{p.stack}</p>
+                <a className="btn" href={url} target="_blank" rel="noreferrer">
+                  View source
+                </a>
+                <p className="url">github.com/{p.repo}</p>
               </div>
+              <a className="shot" href={url} target="_blank" rel="noreferrer">
+                <span>{p.title}</span>
+                <img
+                  src={og}
+                  alt={p.title}
+                  loading="lazy"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                />
+              </a>
+            </article>
+          );
+        })}
+      </section>
 
-              <h3 className="text-[16px] font-semibold mb-2.5 leading-snug">{p.title}</h3>
-              <p className="text-[var(--gray)] text-[13px] leading-[1.7] flex-1 mb-4">{p.desc}</p>
+      <section>
+        <h2>
+          More<span>work</span>
+        </h2>
 
-              <div className="flex gap-2 flex-wrap justify-center mb-5">
-                {p.stack.map((s) => (
-                  <span key={s} className="text-[10.5px] font-mono text-[var(--red)] border border-[var(--red-dim)] px-2.5 py-[3px] rounded-full">
-                    {s}
-                  </span>
-                ))}
-              </div>
+        {MORE_WORK.map((p) => {
+          const url = `https://github.com/${p.repo}`;
+          return (
+            <a
+              key={p.repo}
+              className="row"
+              href={url}
+              target="_blank"
+              rel="noreferrer"
+              onPointerEnter={(e) =>
+                setPeek({
+                  on: true,
+                  x: e.clientX,
+                  y: e.clientY,
+                  title: p.title,
+                  repo: p.repo,
+                  imgFailed: false,
+                })
+              }
+              onPointerMove={(e) =>
+                setPeek((prev) =>
+                  prev.on ? { ...prev, x: e.clientX, y: e.clientY } : prev
+                )
+              }
+              onPointerLeave={() => setPeek((prev) => ({ ...prev, on: false }))}
+            >
+              <h3>{p.title}</h3>
+              <span>{p.stack}</span>
+              <em>↗</em>
+            </a>
+          );
+        })}
+      </section>
 
-              <div className="flex gap-2.5 flex-wrap justify-center mt-auto">
-                {p.links.map((l) => (
-                  <a
-                    key={l.label}
-                    href={l.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center gap-1.5 text-[12.5px] font-medium px-4 py-2 rounded-lg bg-[var(--red)] text-white hover:brightness-110 transition-[filter]"
-                  >
-                    {l.icon === 'globe' ? (
-                      <GlobeIcon />
-                    ) : (
-                      <img src={l.icon} alt="" className="w-4 h-4" style={l.invert ? { filter: 'invert(1) brightness(1.7)' } : {}} />
-                    )}
-                    {l.label}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </Reveal>
-        ))}
+      <div
+        className={`peek${peek.on ? ' on' : ''}`}
+        aria-hidden="true"
+        style={{
+          left: `${peek.x}px`,
+          top: `${peek.y}px`,
+        }}
+      >
+        <span>{peek.title}</span>
+        {peek.repo && !peek.imgFailed && (
+          <img
+            src={`https://opengraph.githubassets.com/1/${peek.repo}`}
+            alt=""
+            onError={() => setPeek((prev) => ({ ...prev, imgFailed: true }))}
+          />
+        )}
       </div>
-    </section>
+    </>
   );
 }
