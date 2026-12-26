@@ -27,7 +27,7 @@ const EDUCATION: EduItem[] = [
     num: '03',
     period: '2025 – Present',
     title: 'B.Sc. in Computer Science & Engineering',
-    place: 'Bangladesh University of Business & Technology (BUBT), Dhaka',
+    place: 'Dhaka',
     desc: 'Currently pursuing B.Sc. (Engg.) in CSE, focusing on software engineering, algorithms, and web development.',
   },
 ];
@@ -85,16 +85,6 @@ export default function Education() {
   const angleStep = isMobile ? 46 : 36; // degrees between items along the arc
   const circum = 2 * Math.PI * R;
 
-  // Smooth jump when user clicks a step indicator
-  const jumpTo = (idx: number) => {
-    const sec = secRef.current;
-    if (!sec) return;
-    const top = sec.getBoundingClientRect().top + window.scrollY;
-    const total = Math.max(1, sec.offsetHeight - window.innerHeight);
-    const targetY = top + (idx / (EDUCATION.length - 1)) * total;
-    window.scrollTo({ top: targetY, behavior: 'smooth' });
-  };
-
   return (
     <section id="education" ref={secRef}>
       <div className="stage">
@@ -102,20 +92,6 @@ export default function Education() {
           <h2>
             Education<span>timeline</span>
           </h2>
-          <div className="edu-nav" role="tablist" aria-label="Education steps">
-            {EDUCATION.map((item, i) => (
-              <button
-                key={item.num}
-                type="button"
-                role="tab"
-                aria-selected={i === activeIdx}
-                className={i === activeIdx ? 'active' : ''}
-                onClick={() => jumpTo(i)}
-              >
-                {item.num}
-              </button>
-            ))}
-          </div>
         </div>
 
         <div className="dial" ref={dialRef}>
@@ -134,7 +110,7 @@ export default function Education() {
               cy={cy}
               r={R + (isMobile ? 0 : 18)}
               fill="none"
-              stroke="#2447f51c"
+              stroke="#ff233826"
               strokeWidth="1.5"
               strokeDasharray="6 10"
             />
@@ -144,7 +120,7 @@ export default function Education() {
               cy={cy}
               r={R}
               fill="none"
-              stroke="#2447f528"
+              stroke="#ff233830"
               strokeWidth="2"
             />
             {/* Tick marks along the right-facing arc */}
@@ -160,7 +136,7 @@ export default function Education() {
                   y1={cy + Math.sin(rad) * r1}
                   x2={cx + Math.cos(rad) * r2}
                   y2={cy + Math.sin(rad) * r2}
-                  stroke={t % 3 === 0 ? '#2447f555' : '#2447f522'}
+                  stroke={t % 3 === 0 ? '#ff233866' : '#ff233830'}
                   strokeWidth={t % 3 === 0 ? 2 : 1}
                 />
               );
@@ -192,15 +168,15 @@ export default function Education() {
                       cx={nx}
                       cy={ny}
                       r={14}
-                      fill="#2447f522"
+                      fill="#ff23382e"
                     />
                   )}
                   <circle
                     cx={nx}
                     cy={ny}
                     r={isOn ? 7 : 4.5}
-                    fill={isOn ? '#2447f5' : '#fff'}
-                    stroke="#2447f5"
+                    fill={isOn ? '#ff2338' : '#121217'}
+                    stroke="#ff2338"
                     strokeWidth="2.5"
                   />
                 </g>
@@ -208,8 +184,8 @@ export default function Education() {
             })}
             <defs>
               <linearGradient id="eduGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#2447f5" />
-                <stop offset="100%" stopColor="#62d2ff" />
+                <stop offset="0%" stopColor="#ff2338" />
+                <stop offset="100%" stopColor="#ff7a86" />
               </linearGradient>
             </defs>
           </svg>
