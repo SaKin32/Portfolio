@@ -5,7 +5,10 @@ type FeaturedProject = {
   title: string;
   desc: string;
   stack: string;
-  repo: string;
+  href: string;
+  linkText: string;
+  button: string;
+  shot: string;
   variant: 'c0' | 'c1' | 'c2';
   top: number;
 };
@@ -14,6 +17,7 @@ type MoreProject = {
   title: string;
   stack: string;
   repo: string;
+  shot: string;
 };
 
 const FEATURED: FeaturedProject[] = [
@@ -22,7 +26,10 @@ const FEATURED: FeaturedProject[] = [
     title: 'Clash of Pens',
     desc: 'Physics-based 2D pen fighting game with a 3-tier AI player.',
     stack: 'Python · Pygame-CE · Pymunk',
-    repo: 'SaKin32/Clash_of_pens',
+    href: 'https://github.com/SaKin32/Clash_of_pens',
+    linkText: 'github.com/SaKin32/Clash_of_pens',
+    button: 'View source',
+    shot: '/projects/clash-of-pens.webp',
     variant: 'c0',
     top: 90,
   },
@@ -31,7 +38,10 @@ const FEATURED: FeaturedProject[] = [
     title: 'Decodify: Frostbound Castle',
     desc: 'Hackathon platformer with crumbling ice, falling icicles and snow.',
     stack: 'TypeScript · Phaser 3 · Vite',
-    repo: 'SaKin32/Decode_December_Hackathon_2026',
+    href: 'https://github.com/SaKin32/Decode_December_Hackathon_2026',
+    linkText: 'github.com/SaKin32/Decode_December_Hackathon_2026',
+    button: 'View source',
+    shot: '/projects/decodify.webp',
     variant: 'c1',
     top: 102,
   },
@@ -40,16 +50,22 @@ const FEATURED: FeaturedProject[] = [
     title: 'BUP Energy Optimizer',
     desc: 'Campus microgrid optimizer using an LLM and a linear programming solver.',
     stack: 'Python · SciPy · LLM',
-    repo: 'SaKin32/BUP_CSE_Fest_2026_Hackathon',
+    href: 'https://github.com/SaKin32/BUP_CSE_Fest_2026_Hackathon',
+    linkText: 'github.com/SaKin32/BUP_CSE_Fest_2026_Hackathon',
+    button: 'View source',
+    shot: '/projects/bup-energy.webp',
     variant: 'c2',
     top: 114,
   },
   {
     num: '04',
-    title: 'GeoResQ-Sync',
-    desc: 'Disaster coordinator that finds the nearest volunteers within 5km.',
-    stack: 'MySQL · Spatial GIS · HTML',
-    repo: 'SaKin32/GeoResQ-Sync',
+    title: 'NSS Archive 55/2',
+    desc: 'Private academic vault for CSE batch 55/2 — notes, books, syllabi, assignments and exam countdowns.',
+    stack: 'HTML · CSS · JavaScript · Vercel',
+    href: 'https://nss55s2.vercel.app',
+    linkText: 'nss55s2.vercel.app',
+    button: 'Visit site',
+    shot: '/projects/nss55s2.webp',
     variant: 'c0',
     top: 126,
   },
@@ -58,7 +74,10 @@ const FEATURED: FeaturedProject[] = [
     title: 'Gridwise DB',
     desc: 'Database for campus microgrid scheduling, with triggers and BCNF.',
     stack: 'SQL · RDBMS',
-    repo: 'SaKin32/Gridwise_db',
+    href: 'https://github.com/SaKin32/Gridwise_db',
+    linkText: 'github.com/SaKin32/Gridwise_db',
+    button: 'View source',
+    shot: '/projects/gridwise-db.webp',
     variant: 'c1',
     top: 138,
   },
@@ -67,7 +86,10 @@ const FEATURED: FeaturedProject[] = [
     title: 'Shell Tris',
     desc: 'Tetris written in pure Bash, in 24-bit colour.',
     stack: 'Bash · Shell',
-    repo: 'SaKin32/Shell_Tris',
+    href: 'https://github.com/SaKin32/Shell_Tris',
+    linkText: 'github.com/SaKin32/Shell_Tris',
+    button: 'View source',
+    shot: '/projects/shell-tris.webp',
     variant: 'c2',
     top: 150,
   },
@@ -78,41 +100,25 @@ const MORE_WORK: MoreProject[] = [
     title: 'DSA Linked List Visualizer',
     stack: 'JavaScript',
     repo: 'SaKin32/DSA_link_list_visualizer',
+    shot: '/projects/dsa-linked-list.webp',
   },
   {
     title: 'Room Management System',
     stack: 'C++',
     repo: 'SaKin32/University_Room_Management_System',
+    shot: '/projects/room-management.webp',
   },
   {
     title: 'Byte City AI Hackathon',
     stack: 'Python · AI',
     repo: 'SaKin32/Byte_City-AI_Hackathon_26',
+    shot: '/projects/byte-city.webp',
   },
   {
-    title: 'Agentic AI Mock',
-    stack: 'Python',
-    repo: 'SaKin32/Agentic_AI_Hackathon_Mock',
-  },
-  {
-    title: 'ICT Fest Preliminary',
-    stack: 'Python · Docker',
-    repo: 'SaKin32/ICT_Fest_Hackathon_Preliminary',
-  },
-  {
-    title: 'Jobs Tracker',
-    stack: 'Frontend',
-    repo: 'SaKin32/Assignment01-Jobs-Tracker',
-  },
-  {
-    title: 'GitHub Issue Tracker',
-    stack: 'Frontend',
-    repo: 'SaKin32/Assignment02-Github_Issue_Tracker',
-  },
-  {
-    title: 'ToolVault',
-    stack: 'Frontend',
-    repo: 'SaKin32/Assignment03-toolvault',
+    title: 'GeoResQ-Sync',
+    stack: 'MySQL · Spatial GIS · HTML',
+    repo: 'SaKin32/GeoResQ-Sync',
+    shot: '/projects/georesq-lab.webp',
   },
 ];
 
@@ -123,9 +129,9 @@ export default function Projects() {
     x: number;
     y: number;
     title: string;
-    repo: string;
+    shot: string;
     imgFailed: boolean;
-  }>({ on: false, x: 0, y: 0, title: '', repo: '', imgFailed: false });
+  }>({ on: false, x: 0, y: 0, title: '', shot: '', imgFailed: false });
 
   // Scale down and subtly dim sticky cards as the next card stacks over them
   useEffect(() => {
@@ -171,11 +177,10 @@ export default function Projects() {
         </h2>
 
         {FEATURED.map((p, idx) => {
-          const url = `https://github.com/${p.repo}`;
-          const og = `https://opengraph.githubassets.com/1/${p.repo}`;
+          const url = p.href;
           return (
             <article
-              key={p.repo}
+              key={p.href}
               ref={(el) => {
                 cardRefs.current[idx] = el;
               }}
@@ -191,14 +196,14 @@ export default function Projects() {
                 <p>{p.desc}</p>
                 <p className="s">{p.stack}</p>
                 <a className="btn" href={url} target="_blank" rel="noreferrer">
-                  View source
+                  {p.button}
                 </a>
-                <p className="url">github.com/{p.repo}</p>
+                <p className="url">{p.linkText}</p>
               </div>
               <a className="shot" href={url} target="_blank" rel="noreferrer">
                 <span>{p.title}</span>
                 <img
-                  src={og}
+                  src={p.shot}
                   alt={p.title}
                   loading="lazy"
                   onError={(e) => {
@@ -231,7 +236,7 @@ export default function Projects() {
                   x: e.clientX,
                   y: e.clientY,
                   title: p.title,
-                  repo: p.repo,
+                  shot: p.shot,
                   imgFailed: false,
                 })
               }
@@ -259,9 +264,9 @@ export default function Projects() {
         }}
       >
         <span>{peek.title}</span>
-        {peek.repo && !peek.imgFailed && (
+        {peek.shot && !peek.imgFailed && (
           <img
-            src={`https://opengraph.githubassets.com/1/${peek.repo}`}
+            src={peek.shot}
             alt=""
             onError={() => setPeek((prev) => ({ ...prev, imgFailed: true }))}
           />
