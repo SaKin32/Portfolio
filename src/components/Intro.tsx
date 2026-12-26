@@ -14,7 +14,7 @@ const LAYERS = [
 ];
 
 const CURSORS = [
-  { name: 'Sakin', color: '#2447f5' },
+  { name: 'Sakin', color: '#ff2338' },
   { name: 'Design', color: '#e83e8c' },
   { name: 'Code', color: '#0f9d6b' },
   { name: 'Motion', color: '#e8a200' },
@@ -61,10 +61,8 @@ export default function Intro({ onDone }: IntroProps) {
     const h1 = heroEl?.querySelector<HTMLElement>('h1');
     const h1Spans = Array.from(heroEl?.querySelectorAll<HTMLElement>('h1 span') ?? []);
     const imgEl = heroEl?.querySelector<HTMLElement>(':scope > img');
-    const typeEl = heroEl?.querySelector<HTMLElement>('.type');
     const tapeBack = heroEl?.querySelector<HTMLElement>('.tape.back');
     const tapeFront = heroEl?.querySelector<HTMLElement>('.tape.front');
-    const ctaEl = heroEl?.querySelector<HTMLElement>('.cta');
     const fnavEl = heroEl?.querySelector<HTMLElement>('.fnav');
 
     const setSel = (el: HTMLElement | null | undefined) => {
@@ -122,11 +120,10 @@ export default function Intro({ onDone }: IntroProps) {
       });
     }, 650);
 
-    // Phase 2: Portrait + role text
+    // Phase 2: Portrait
     schedule(() => {
       markLayer(2);
       imgEl?.classList.add('on');
-      typeEl?.classList.add('on');
       setSel(imgEl);
       moveCur(0, '52%', '54%');
       moveCur(1, '34%', '46%');
@@ -148,12 +145,11 @@ export default function Intro({ onDone }: IntroProps) {
       moveCur(3, '26%', '70%');
     }, 2200);
 
-    // Phase 5: Buttons & fake nav inside canvas
+    // Phase 5: Fake nav inside canvas
     schedule(() => {
       markLayer(5);
-      ctaEl?.classList.add('on');
       fnavEl?.classList.add('on');
-      setSel(ctaEl);
+      setSel(fnavEl);
       moveCur(5, '51%', '77%');
     }, 2580);
 
@@ -182,7 +178,7 @@ export default function Intro({ onDone }: IntroProps) {
           </b>
           <span className="tools">➤ &nbsp;# &nbsp;▢ &nbsp;✎ &nbsp;T &nbsp;○</span>
           <span className="av">
-            <em style={{ background: '#2447f5' }}>S</em>
+            <em style={{ background: '#ff2338' }}>S</em>
             <em style={{ background: '#e83e8c' }}>D</em>
             <em style={{ background: '#0f9d6b' }}>C</em>
             <em style={{ background: '#e8a200' }}>M</em>
@@ -202,7 +198,7 @@ export default function Intro({ onDone }: IntroProps) {
           <small>Fill</small>
           <p>
             <i />
-            #2447F5
+            #FF2338
           </p>
           <small>Text</small>
           <p>Unbounded 900</p>

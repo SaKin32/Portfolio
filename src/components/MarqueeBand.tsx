@@ -1,5 +1,5 @@
 export default function MarqueeBand() {
-  const items = ['Web apps', 'Interactive UI', 'Algorithms', 'Games'];
+  const items = ['Web apps', 'Interactive UI', 'Games'];
   const doubled = [...items, ...items];
 
   return (
